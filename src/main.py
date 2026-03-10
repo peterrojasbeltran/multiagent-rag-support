@@ -34,7 +34,8 @@ def build_agent(domain: str) -> BaseAgent:
 
     docs = load_documents(str(folder))
     vectordb = build_vectorstore(docs, domain=domain)
-    retriever = vectordb.as_retriever(search_kwargs={"k": 4})
+    top_k = int(os.getenv("TOP_K", 4))
+    retriever = vectordb.as_retriever(search_kwargs={"k": top_k})
 
     return BaseAgent(
         name=agent_names[domain],

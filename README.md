@@ -2,109 +2,156 @@
 
 ## Descripción
 
-Este proyecto implementa un **sistema multi‑agente basado en RAG
-(Retrieval Augmented Generation)** para enrutar y responder consultas
-internas dentro de una empresa SaaS.
+Este proyecto implementa un **sistema multi-agente basado en RAG (Retrieval Augmented Generation)** para enrutar y responder consultas internas dentro de una empresa SaaS.
 
-El sistema simula un escenario común en empresas donde los usuarios
-realizan preguntas que pueden pertenecer a distintos dominios
-organizacionales:
+El sistema simula un escenario común en empresas donde los usuarios realizan preguntas que pueden pertenecer a distintos dominios organizacionales:
 
--   Recursos Humanos (HR)
--   Soporte Técnico (IT)
--   Finanzas (Finance)
+- Recursos Humanos (HR)
+- Soporte Técnico (IT)
+- Finanzas (Finance)
 
-Para resolver esto se implementa un **orquestador de agentes** que
-identifica el dominio de la consulta y la redirige al agente
-especializado correspondiente.
+Para resolver esto se implementa un **orquestador de agentes** que identifica el dominio de la consulta y la redirige al agente especializado correspondiente.
 
-Cada agente utiliza **RAG sobre documentación interna** para generar
-respuestas fundamentadas en la base de conocimiento.
+Cada agente utiliza **RAG sobre documentación interna** para generar respuestas fundamentadas en la base de conocimiento.
 
-------------------------------------------------------------------------
+Además el proyecto incluye:
+
+- API con FastAPI
+- Interfaz web tipo Chat
+- Visualización del pipeline del agente
+
+---
 
 # Arquitectura del Sistema
 
 Flujo general:
 
-    Pregunta del usuario
-            ↓
-    Orchestrator (clasificación de dominio)
-            ↓
-    Agente especializado
-            ↓
-    Retriever (búsqueda en base documental)
-            ↓
-    Contexto recuperado
-            ↓
-    LLM genera respuesta final
+Pregunta del usuario  
+↓  
+Router (clasificación de dominio)  
+↓  
+Agente especializado  
+↓  
+Retriever (búsqueda en base documental)  
+↓  
+Contexto recuperado  
+↓  
+LLM genera respuesta final  
 
-Componentes principales:
+---
 
-**Orchestrator** - Clasifica la intención de la consulta - Determina el
-dominio: HR, IT o Finance - Redirige al agente adecuado
+## Componentes principales
 
-**Agentes especializados** - HR Agent - IT Agent - Finance Agent
+### Orchestrator
 
-Cada agente: - consulta su propia base documental - recupera documentos
-relevantes - genera la respuesta usando un modelo LLM
+- Clasifica la intención de la consulta
+- Determina el dominio: HR, IT o Finance
+- Redirige al agente adecuado
 
-------------------------------------------------------------------------
+### Agentes especializados
+
+- HR Agent
+- IT Agent
+- Finance Agent
+
+Cada agente:
+
+- consulta su propia base documental
+- recupera documentos relevantes
+- genera la respuesta usando un modelo LLM
+
+---
 
 # Estructura del Proyecto
 
-    src/
-        main.py
-        orchestrator.py
-        config.py
+```
+src/
+    main.py
+    api.py
+    orchestrator.py
+    config.py
 
-        agents/
-            base_agent.py
-            hr_agent.py
-            it_agent.py
-            finance_agent.py
+    agents/
+        base_agent.py
+        hr_agent.py
+        it_agent.py
+        finance_agent.py
 
-        rag/
-            loader.py
-            vectorstore.py
-            splitter.py
-            retriever.py
+    rag/
+        loaders.py
+        index_builder.py
 
-        observability/
-            langfuse_setup.py
+    observability/
+        langfuse_client.py
 
-    data/
-        hr/
-        it/
-        finance/
+data/
+    hr_docs/
+    tech_docs/
+    finance_docs/
 
-    tests/
-        sample_queries.json
+templates/
+    chat.html
 
-    requirements.txt
-    .env.example
-    README.md
+tests/
+    sample_queries.json
 
-------------------------------------------------------------------------
+requirements.txt
+.env.example
+README.md
+```
+
+---
 
 # Instalación
 
-Instalar dependencias:
+Crear entorno virtual:
 
-    pip install -r requirements.txt
+```
+python -m venv .venv
+```
 
-------------------------------------------------------------------------
+Activar entorno
+
+Mac / Linux
+
+```
+source .venv/bin/activate
+```
+
+Windows
+
+```
+.venv\Scripts\activate
+```
+
+Instalar dependencias
+
+```
+pip install -r requirements.txt
+```
+
+---
 
 # Configuración
 
-Crear archivo `.env`:
+Crear archivo `.env` basado en `.env.example`
 
-    cp .env.example .env
+Ejemplo:
 
-Agregar tu API key:
+```
+OPENAI_API_KEY=your-key-here
+OPENAI_CHAT_MODEL=gpt-4o-mini
+OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 
-    OPENAI_API_KEY=tu_api_key
+LANGFUSE_PUBLIC_KEY=pk-lf-xxx
+LANGFUSE_SECRET_KEY=sk-lf-xxx
+LANGFUSE_HOST=https://cloud.langfuse.com
 
+CHROMA_DIR=storage/chroma
+TOP_K=4
+CHUNK_SIZE=450
+CHUNK_OVERLAP=90
+```
 ------------------------------------------------------------------------
 
 # Ejecutar el proyecto
@@ -151,22 +198,142 @@ Ejecutar con una consulta:
 
 ------------------------------------------------------------------------
 
+# Levantar la API
+
+El proyecto incluye una API basada en **FastAPI**.
+
+Ejecutar:
+
+```
+uvicorn src.api:app --reload
+```
+
+Servidor disponible en:
+
+```
+http://127.0.0.1:8000
+```
+
+---
+
+# Endpoints
+
+Health check
+
+```
+GET /
+```
+
+Consulta al sistema
+
+```
+POST /ask
+```
+
+Ejemplo request
+
+```
+{
+  "question": "Mi laptop no enciende"
+}
+```
+
+Ejemplo response
+
+```
+{
+  "domain": "it",
+  "answer": "...",
+  "sources": ["laptops_and_devices.md"],
+  "retrieved_chunks": 5
+}
+```
+
+---
+
+# Swagger
+
+FastAPI genera documentación automática:
+
+```
+http://127.0.0.1:8000/docs
+```
+
+---
+
+# Interfaz Web (Chat)
+
+El proyecto incluye una interfaz web tipo chat.
+
+Archivo:
+
+```
+templates/chat.html
+```
+
+Para usarla:
+
+1. Levantar la API
+
+```
+uvicorn src.api:app --reload
+```
+
+2. Abrir en el navegador
+
+```
+http://127.0.0.1:8000
+```
+
+El chat mostrará el pipeline del sistema:
+
+```
+🧠 Router analizando...
+🔎 Buscando en base de conocimiento...
+🤖 Generando respuesta...
+```
+
+Luego mostrará:
+
+- Dominio al que fue derivada la consulta
+- Cantidad de chunks recuperados
+- Respuesta renderizada en Markdown
+
+---
+
 # Consultas de prueba
 
 Archivo:
 
-    tests/sample_queries.json
+```
+tests/sample_queries.json
+```
 
 Ejemplos:
 
--   How do I reset my laptop password?
--   How do I request vacation days?
--   When are expense reimbursements processed?
--   ¿Cómo restablezco la contraseña de mi ordenador portátil?
--   ¿Cómo solicito días de vacaciones?
--   ¿Cuándo se procesan los reembolsos de gastos?
+- How do I reset my laptop password?
+- How do I request vacation days?
+- When are expense reimbursements processed?
+- ¿Cómo restablezco la contraseña de mi ordenador portátil?
+- ¿Cómo solicito días de vacaciones?
+- ¿Cuándo se procesan los reembolsos de gastos?
 
-------------------------------------------------------------------------
+---
+
+# LangFuse
+
+El proyecto utiliza **LangFuse** para observabilidad del sistema y trazabilidad de consultas.
+
+---
+
+# Notas
+
+- No subir `.env` al repositorio
+- No subir `storage/chroma`
+- El vector store se genera automáticamente
+- Python recomendado: **3.11 o 3.12**
+
+---
 
 # LangFuse
 ![alt text](image.png)
@@ -175,6 +342,10 @@ Ejemplos:
 
 # Conclusión
 
-Este proyecto demuestra una arquitectura básica de **multi‑agent routing
-con RAG**, donde distintos agentes especializados pueden responder
-consultas usando conocimiento interno.
+Este proyecto demuestra una arquitectura de **multi-agent routing con RAG**, donde distintos agentes especializados pueden responder consultas usando conocimiento interno.
+
+También incluye:
+
+- API REST con FastAPI
+- Chat web para interactuar con los agentes
+- Visualización del pipeline de decisión del sistema
