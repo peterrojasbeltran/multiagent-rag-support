@@ -4,7 +4,7 @@ from langfuse import observe
 from langchain_openai import ChatOpenAI
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
-
+import os
 
 
 class BaseAgent:
