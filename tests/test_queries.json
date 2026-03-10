@@ -1,0 +1,42 @@
+[
+  {
+    "question": "How many days in advance should I submit a vacation request?",
+    "expected_domain": "hr"
+  },
+  {
+    "question": "What is the policy for parental leave and who approves it?",
+    "expected_domain": "hr"
+  },
+  {
+    "question": "My laptop is locked after too many failed logins. What should I do?",
+    "expected_domain": "tech"
+  },
+  {
+    "question": "How do I reconnect to the VPN when MFA stops working?",
+    "expected_domain": "tech"
+  },
+  {
+    "question": "When are expense reimbursements processed?",
+    "expected_domain": "finance"
+  },
+  {
+    "question": "Can I use the corporate card for client dinners and what proof is required?",
+    "expected_domain": "finance"
+  },
+  {
+    "question": "Where do I request software access for a new teammate?",
+    "expected_domain": "tech"
+  },
+  {
+    "question": "How often are performance reviews documented and stored?",
+    "expected_domain": "hr"
+  },
+  {
+    "question": "What is the approval flow for a purchase above the standard threshold?",
+    "expected_domain": "finance"
+  },
+  {
+    "question": "Who do I contact if onboarding equipment has not arrived on the employee start date?",
+    "expected_domain": "tech"
+  }
+]
