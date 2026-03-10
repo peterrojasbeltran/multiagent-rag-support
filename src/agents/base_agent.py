@@ -13,7 +13,7 @@ class BaseAgent:
         self.domain = domain
         self.retriever = retriever
         self.llm = ChatOpenAI(
-            model="gpt-4o-mini",
+            model=os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini"),
             temperature=0,
         )
 
