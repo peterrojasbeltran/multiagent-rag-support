@@ -336,7 +336,7 @@ El proyecto utiliza **LangFuse** para observabilidad del sistema y trazabilidad 
 ---
 
 # LangFuse
-![alt text](image.png)
+![alt text](image-1.png)
 
 ------------------------------------------------------------------------
 
